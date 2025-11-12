@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nostalgic Christmas Song Suggester</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load custom Google Font 'Mountains of Christmas' for a festive feel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Mountains+of+Christmas:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Apply the custom font to the title */
+        .font-christmas {
+            font-family: 'Mountains of Christmas', cursive;
+        }
+        /* Apply Inter to the body */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Background with a subtle pattern and gradient overlay */
+        body {
+            background-color: #344e41; /* Fallback */
+            background-image: 
+                linear-gradient(rgba(40, 60, 40, 0.85), rgba(40, 60, 40, 0.85)),
+                url("data:image/svg+xml,%3Csvg width='52' height='26' viewBox='0 0 52 26' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23f2e8cf' fill-opacity='0.1'%3E%3Cpath d='M10 10c0-2.21-1.79-4-4-4-3.314 0-6-2.686-6-6h2c0 2.21 1.79 4 4 4 3.314 0 6 2.686 6 6 0 2.21 1.79 4 4 4 3.314 0 6 2.686 6 6 0 2.21 1.79 4 4 4v2c-3.314 0-6-2.686-6-6 0-2.21-1.79-4-4-4-3.314 0-6-2.686-6-6zm25.464-1.2L36 10.247l.536-1.447c-2.73-1-5.09-2.93-6.9-5.373l-1.46 1.46c1.64 2.19 3.73 3.9 6.288 4.914zm-9.03 9.03l-1.46-1.46c-1.81 2.443-4.17 4.373-6.9 5.373l.536 1.447L26 23.047c2.558-1.014 4.648-2.724 6.288-4.914zm-1.557-6.283c-1.014-2.558-2.724-4.648-4.914-6.288l-1.46 1.46c2.19 1.64 3.9 3.73 4.914 6.288l1.46-1.46zm-9.03 9.03l1.46 1.46c1.014-2.558 2.724-4.648 4.914-6.288l-1.46-1.46c-2.19 1.64-3.9 3.73-4.914 6.288zM26 10c-3.314 0-6-2.686-6-6h2c0 2.21 1.79 4 4 4 3.314 0 6 2.686 6 6 0 2.21 1.79 4 4 4 3.314 0 6 2.686 6 6 0 2.21 1.79 4 4 4v2c-3.314 0-6-2.686-6-6 0-2.21-1.79-4-4-4-3.314 0-6-2.686-6-6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        /* Custom message box for errors */
+        #message-box {
+            transition: opacity 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center text-gray-900 p-4">
+
+    <div classs="w-full max-w-lg bg-white/10 backdrop-blur-md rounded-2xl shadow-2xl p-8 m-4" style="background-color: rgba(250, 246, 238, 0.9);">
+        
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="font-christmas text-6xl font-bold text-red-800">Song Suggester</h1>
+            <p class="text-gray-600 text-lg mt-2">Describe the Christmas vibe you want.</p>
+        </div>
+
+        <!-- Input Form -->
+        <form id="song-form" class="space-y-4">
+             <div class="hidden"> <!--- This field is no longer needed, I've hidden it and hard-coded the key below --->
+                <label for="api-key" class="block text-sm font-medium text-gray-700 mb-1">Gemini API Key:</label>
+                <input type="password" id="api-key" name="api-key" class="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-red-600" placeholder="Paste your AI key here">
+                <p class="text-xs text-gray-500 mt-1">Get a free key from Google AI Studio.</p>
+            </div>
+            <div>
+                <label for="prompt" class="block text-sm font-medium text-gray-700 mb-1">Your Prompt:</label>
+                <input type="text" id="prompt" name="prompt" class="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-red-600" placeholder="e.g., 'A fun song for a teen party'">
+            </div>
+            <button type="submit" id="submit-button" class="w-full bg-red-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:bg-red-800 transition duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-opacity-50 flex items-center justify-center">
+                <span id="button-text">Find My Song</span>
+                <span id="button-loader" class="hidden">
+                    <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                </span>
+            </button>
+        </form>
+
+        <!-- Result Display -->
+        <div id="result-container" class="mt-8 pt-8 border-t border-red-200 border-opacity-50 hidden">
+            <h2 class="font-christmas text-4xl text-center text-green-800 mb-6">Here's your song!</h2>
+            
+            <div class="bg-white rounded-lg shadow-xl overflow-hidden">
+                <img id="album-art" src="https://placehold.co/400x400/d1d5db/374151?text=Album+Art" alt="Album Art" class="w-full h-auto object-cover">
+                <div class="p-6 text-center">
+                    <h3 id="song-name" class="text-2xl font-bold text-gray-900">Song Name</h3>
+                    <p id="artist-name" class="text-lg text-red-700 font-semibold mt-1">Artist Name</p>
+                    <p id="album-name" class="text-md text-gray-600 mt-1 italic">Album Name</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Message Box (hidden by default) -->
+        <div id="message-box" class="fixed top-5 left-1/2 -translate-x-1/2 bg-yellow-200 text-yellow-800 border border-yellow-400 p-4 rounded-lg shadow-lg opacity-0 hidden z-50">
+            <p id="message-text"></p>
+        </div>
+
+    </div>
+
+    <script>
+        // --- API Key ---
+        // Your Gemini API Key is hard-coded here as requested.
+        const GEMINI_API_KEY = "AIzaSyAgyhZ5FpRrLetgu8-Xv-qpqdEo0NBtdUw";
+
+        // --- NEW: A blocklist we enforce ourselves ---
+        const BLOCKED_DOMAINS = [
+            "wikipedia.org",
+            "wikia.com",
+            "fandom.com",
+            "amazon.com", // Catches all amazon subdomains
+            "m.media-amazon.com"
+        ];
+
+        // --- Song Database ---
+        // This is now just a fallback/example and is not used by the AI by default.
+        // We keep it in case we want to add a feature later.
+        const songDatabase = [
+            // ... (The long list of songs is still here, but no longer sent to the AI)
+        ];
+
+        // --- DOM Elements ---
+        const songForm = document.getElementById('song-form');
+        const apiKeyInput = document.getElementById('api-key');
+        const promptInput = document.getElementById('prompt');
+        const resultContainer = document.getElementById('result-container');
+        const albumArt = document.getElementById('album-art');
+        const songName = document.getElementById('song-name');
+        const artistName = document.getElementById('artist-name');
+        const albumName = document.getElementById('album-name');
+        const messageBox = document.getElementById('message-box');
+        const messageText = document.getElementById('message-text');
+        const submitButton = document.getElementById('submit-button');
+        const buttonText = document.getElementById('button-text');
+        const buttonLoader = document.getElementById('button-loader');
+
+        // --- Event Listener ---
+        songForm.addEventListener('submit', async function(event) {
+            event.preventDefault();
+            const userPrompt = promptInput.value;
+
+            if (!GEMINI_API_KEY.trim()) {
+                showMessage("API Key is not set in the code.");
+                return;
+            }
+            if (!userPrompt.trim()) {
+                showMessage("Please enter a few words about the song you want!");
+                return;
+            }
+            
+            setLoading(true);
+            resultContainer.classList.add('hidden'); // Hide old results
+
+            try {
+                setLoading(true);
+                resultContainer.classList.add('hidden'); // Hide old results
+
+                // --- STEP 1: Get the song from the AI ---
+                const song = await getSongFromAI(userPrompt);
+                
+                if (song) {
+                    // --- STEP 2: Get the album art from the AI (using Google Search) ---
+                    const artUrl = await getAlbumArtUrl(song);
+
+                    // --- STEP 3: Display everything ---
+                    displaySong(song, artUrl); // Pass both to the display function
+                }
+            } catch (error) {
+                console.error("Error in AI process:", error);
+                showMessage("An error occurred. Please check the console.");
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        // --- Toggle Loading State ---
+        function setLoading(isLoading) {
+            if (isLoading) {
+                submitButton.disabled = true;
+                buttonText.classList.add('hidden');
+                buttonLoader.classList.remove('hidden');
+            } else {
+                submitButton.disabled = false;
+                buttonText.classList.remove('hidden');
+                buttonLoader.classList.add('hidden');
+            }
+        }
+
+        // --- NEW: AI Song Suggester Function ---
+        // This function now asks the AI for the *song itself*
+        async function getSongFromAI(userPrompt) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${GEMINI_API_KEY}`;
+
+            // We give the AI its instructions.
+            // *** NOTE: The giant "Template" is REMOVED. ***
+            // The AI will now use its own knowledge.
+            const systemInstruction = {
+                parts: [{
+                    text: `You are a world-class Christmas song recommender. A user will give you a prompt describing a vibe, genre, or artist.
+Your job is to use your vast knowledge of all music to find the one (1) perfect, *real* Christmas song that best fits the prompt.
+The song *must* be a real song, and the album *must* be the real album it appeared on (or 'Single' if that's more appropriate).
+
+- Prioritize the user's prompt!
+- If they ask for "medieval," find a traditional carol (e.g., "Gaudete" or "Coventry Carol").
+- If they ask for a specific artist (e.g., "Harry Connick Jr."), find a *real* Christmas song by that artist.
+- Do NOT just default to a popular song like "All I Want for Christmas Is You" unless the prompt specifically asks for it.
+
+You MUST return a JSON object with 'songName', 'artist', and 'album'.
+
+User Prompt:
+${userPrompt}
+
+Response:`
+                }]
+            };
+
+            // Define the JSON schema for the AI's response
+            const responseSchema = {
+                type: "OBJECT",
+                properties: {
+                    "songName": {
+                        "type": "STRING",
+                        "description": "The name of the suggested song."
+                    },
+                    "artist": {
+                        "type": "STRING",
+                        "description": "The artist of the suggested song."
+                    },
+                    "album": {
+                        "type": "STRING",
+                        "description": "The album the song is on, or 'Single' if it was a single."
+                    }
+                },
+                required: ["songName", "artist", "album"]
+            };
+
+            const payload = {
+                // We no longer pass the userPrompt in `contents` because it's now part of the `systemInstruction`
+                contents: [
+                    { parts: [{ text: "Please suggest a song." }] } // This is just a trigger
+                ],
+                systemInstruction: systemInstruction,
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: responseSchema
+                }
+            };
+
+            try {
+                // Exponential backoff for retries
+                let response;
+                let retries = 0;
+                const maxRetries = 3;
+                let delay = 1000; // 1 second
+
+                while (retries < maxRetries) {
+                    response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        break; // Success! Exit loop.
+                    }
+
+                    // Handle rate limiting (429) and server errors (5xx)
+                    if (response.status === 429 || response.status >= 500) {
+                        console.warn(`API call failed with status ${response.status}. Retrying in ${delay}ms...`);
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2; // Double the delay for next retry
+                        retries++;
+                    } else {
+                        // For other errors (like 400), don't retry, just fail.
+                        const errorData = await response.json();
+                        console.error("API Error:", errorData);
+                        showMessage(`API Error: ${errorData.error.message}. Check your key and permissions.`);
+                        return null;
+                    }
+                }
+
+                if (!response.ok) {
+                    showMessage("API is busy. Please try again in a moment.");
+                    return null;
+                }
+
+                const result = await response.json();
+                const aiText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (aiText) {
+                    console.log("AI Response (Song):", aiText); // Good for testing!
+                    // The AI response is a JSON string, so we parse it
+                    const parsedSong = JSON.parse(aiText);
+                    return parsedSong; // This is the final {songName, artist, album} object
+                } else {
+                    showMessage("The AI didn't return any keywords. Try again.");
+                    return null;
+                }
+            } catch (error) {
+                console.error("Fetch Error:", error);
+                showMessage("A network error occurred. Check your internet connection.");
+                return null;
+            }
+        }
+
+        // --- *** UPDATED FUNCTION (REPAIRED) *** ---
+        // This function uses the AI with Google Search enabled to find the album art.
+        async function getAlbumArtUrl(song) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${GEMINI_API_KEY}`;
+            
+            const systemInstruction = {
+                parts: [{
+                    text: `You are an album art finder. A user will provide a song, album, and artist.
+Your job is to use Google Search to find a single, high-quality, public image URL for the album cover.
+Formulate your Google Search query exactly like this: "[Song Name] [Artist Name] album cover".
+For example, for "Jingle Bell Rock" by "Bobby Helms", your search query should be "Jingle Bell Rock Bobby Helms album cover".
+
+You must ONLY return the URL itself. Do not say "Here is the URL:" or anything else. Just the URL.
+The URL must be a direct link to an image file (e.g., .jpg, .png, .webp).
+
+CRITICAL BLOCKLIST: Do NOT use image URLs from any of these domains:
+- wikipedia.org
+- wikia.com
+- fandom.com
+- amazon.com
+- m.media-amazon.com
+
+These sites all block their images from being used on other websites and will cause an error.
+Find a different, usable source, like a music blog, record label, or music database that allows hotlinking.
+
+If you cannot find a usable URL that is *not* on that blocklist, return the string "NOT_FOUND".`
+                }]
+            };
+            
+            const userPrompt = `Album: "${song.album}", Artist: "${song.artist}", Song: "${song.songName}"`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: systemInstruction,
+                tools: [{ "google_search": {} }]
+            };
+
+            try {
+                // Exponential backoff for retries
+                let response;
+                let retries = 0;
+                const maxRetries = 3;
+                let delay = 1000; // 1 second
+                
+                while (retries < maxRetries) {
+                    response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                     if (response.ok) {
+                        break; // Success! Exit loop.
+                    }
+
+                    // Handle rate limiting (429) and server errors (5xx)
+                    if (response.status === 429 || response.status >= 500) {
+                        console.warn(`Art Search API call failed with status ${response.status}. Retrying in ${delay}ms...`);
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2; // Double the delay for next retry
+                        retries++;
+                    } else {
+                        // For other errors (like 400), don't retry, just fail.
+                        const errorData = await response.json();
+                        console.error("Art Search API Error:", errorData);
+                        showMessage(`Could not find art: ${errorData.error.message}`);
+                        return null; // Fallback to placeholder
+                    }
+                }
+                
+                if (!response.ok) {
+                    showMessage("Art Search API is busy. Please try again in a moment.");
+                    return null;
+                }
+
+                const result = await response.json();
+                
+                // Check for safety ratings and blocked prompts
+                if (result.promptFeedback && result.promptFeedback.blockReason) {
+                    console.error("Art Search Prompt Blocked:", result.promptFeedback.blockReason);
+                    showMessage("The art search query was blocked for safety reasons.");
+                    return null;
+                }
+                
+                // --- THIS IS THE REPAIRED BLOCK ---
+                if (result.candidates && result.candidates[0].finishReason !== "STOP") {
+                    console.error("Art Search Finished Abnormally:", result.candidates[0].finishReason);
+                    showMessage("The art search couldn't be completed.");
+                    return null;
+                }
+
+                const aiText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (aiText) {
+                    console.log("AI Art Response (Raw URL):", aiText);
+                    // Clean the text: remove quotes and whitespace
+                    const url = aiText.trim().replace(/"/g, ''); 
+
+                    if (url === "NOT_FOUND" || !url.startsWith("http")) {
+                        console.log("AI could not find a valid art URL.");
+                        return null; // Fallback to placeholder
+                    }
+                    
+                    return url; // This is the plain text URL!
+                } else {
+                    return null; // Fallback to placeholder
+                }
+            } catch (error) {
+                console.error("Art Search Fetch Error:", error);
+                return null; // Fallback to placeholder
+            }
+        }
+        // --- END OF REPAIRED FUNCTION ---
+
+
+        // --- NEW HELPER FUNCTION ---
+        // This function checks the URL against our blocklist
+        function isUrlBlocked(url) {
+            try {
+                // This creates a URL object to easily access its parts
+                const parsedUrl = new URL(url);
+                // We check if the URL's hostname (e.g., "m.media-amazon.com")
+                // ends with any of the domains in our blocklist.
+                return BLOCKED_DOMAINS.some(domain => parsedUrl.hostname.endsWith(domain));
+            } catch (error) {
+                // This will catch invalid URLs
+                console.error("Invalid URL detected:", url, error);
+                return true; // Treat invalid URLs as blocked
+            }
+        }
+
+        // --- DELETED FUNCTION ---
+        // We no longer need the old findSong() function, the AI does this work now.
+
+        // --- UPDATED Display Function ---
+        // It now checks the URL *before* trying to load it
+        function displaySong(song, artUrl) {
+            songName.textContent = song.songName;
+            artistName.textContent = song.artist;
+            albumName.textContent = song.album || ""; // Handle missing album names gracefully
+            
+            const placeholderText = encodeURIComponent(`${song.songName} - ${song.artist}`);
+            const placeholderUrl = `https://placehold.co/400x400/a84334/ffffff?text=${placeholderText}`;
+
+            // --- NEW LOGIC ---
+            // 1. Check if we have an artUrl
+            // 2. Check if the URL is on our blocklist
+            if (artUrl && !isUrlBlocked(artUrl)) {
+                // URL is present AND not blocked, so we try to use it.
+                albumArt.src = artUrl;
+                
+                // Add an error handler *just in case* it fails for another reason
+                albumArt.onerror = () => {
+                    console.error("Image URL failed to load (after check):", artUrl);
+                    showMessage("The found album art link was broken, using a placeholder.");
+                    albumArt.src = placeholderUrl;
+                    albumArt.onerror = null; // Prevent infinite loops
+                };
+            } else {
+                // Use placeholder if no URL was found OR if it was on our blocklist.
+                if (artUrl) {
+                    // This logs to the console so we know the block worked.
+                    console.warn("Blocked URL, using placeholder:", artUrl);
+                }
+                albumArt.src = placeholderUrl;
+                albumArt.onerror = null; // Clear any previous error handler
+            }
+            
+            albumArt.alt = `Album art for ${song.album}`;
+            
+            // Hide "No album name" if album is null or empty
+            albumName.classList.toggle('hidden', !song.album);
+            
+            resultContainer.classList.remove('hidden');
+        }
+
+        // --- Custom Message Box Function (unchanged) ---
+        function showMessage(message) {
+            messageText.textContent = message;
+            messageBox.classList.remove('hidden');
+            messageBox.style.opacity = '1';
+
+            // Hide the message after 3 seconds
+            setTimeout(() => {
+                messageBox.style.opacity = '0';
+                setTimeout(() => messageBox.classList.add('hidden'), 300);
+            }, 3000);
+        }
+
+    </script>
+</body>
+</html>
